@@ -1,5 +1,6 @@
-.venv/
-.env
-audios/
-Hana_docs/
-LOGS/
+.env.txt
+logs/
+banco_de_dados/
+memoria/mem0/
+nucleo/personalidade.py
+.cache
