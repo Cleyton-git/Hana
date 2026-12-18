@@ -6,13 +6,12 @@ from utilitarios.voz_hana import Voz_Hana
 from memoria.memoria import Operacao_memoria
 
 cadeia_de_logs = []
-
 def Brain(msg):
         intencao = Interpretar_intencao_LLM(msg, cadeia_de_logs)
-        Hana_prompt = Criador_prompt(intencao, msg, cadeia_de_logs) 
+        Hana_prompt = Criador_prompt(intencao, msg, cadeia_de_logs)
         resposta = Response_Hana(msg, Hana_prompt)
         Voz_Hana(resposta)
         Operacao_memoria(msg)
         Salvar_cadeia_de_logs(cadeia_de_logs)
-        return resposta
+        return resposta 
         

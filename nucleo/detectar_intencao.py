@@ -1,8 +1,13 @@
 import json
 from openai import OpenAI
 from banco_de_dados.sql_scripts import Get_contexto_msgs
+import os
+from dotenv import load_dotenv
 
-client = OpenAI()
+load_dotenv()
+API_KEY = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(api_key=API_KEY)
 
 SYSTEM_INTENCAO = """
 Você é o agente responsável por interpretar as mensagens do usuário e identificar quando ele deseja utilizar uma ferramenta.
@@ -85,6 +90,7 @@ Resposta:
     }
 }
 """
+# MUDANÇAS: Esse cara não vai mais existir, não quero uma LLM responsavel por TODAS as possibilidades que a Hana vai ter no futuro, e sim varias detectando isso
 contexto = Get_contexto_msgs(limit=10)
 
 def Interpretar_intencao_LLM(msg, cadeia_de_logs, feedback="Apenas se houver erros.."):

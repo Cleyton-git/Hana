@@ -1,7 +1,13 @@
 from fishaudio import FishAudio
 from fishaudio.utils import play
+import os
+from dotenv import load_dotenv
 
-client = FishAudio(api_key=API_KEY)
+load_dotenv()
+FISH_API_KEY = os.getenv("FISH_API_KEY")
+HANA_VOICE_ID = os.getenv("HANA_VOICE_ID")
+
+client = FishAudio(api_key=FISH_API_KEY)
 
 def Voz_Hana(conteudo):
     audio = client.tts.convert(

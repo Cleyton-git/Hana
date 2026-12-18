@@ -3,8 +3,13 @@ from mem0 import Memory
 from banco_de_dados.sql_scripts import Get_contexto_msgs
 from openai import OpenAI
 from utilitarios.salvar_logs import Salvar_perfil, Salvar_miniHana_semantica_logs, Salvar_miniHana_episodica_logs
+import os
+from dotenv import load_dotenv
 
-client = OpenAI()
+load_dotenv()
+API_KEY = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(api_key=API_KEY)
 USER_ID = "arquiteto"
 custom_fact_extraction_prompt = """
 # IDENTIDADE
@@ -534,6 +539,7 @@ PERFIL SEMÂNTICO ATUAL:
                             if json.loads(linha)["memory"] != antiga:
                                 arquivo.write(linha)
                 Salvar_perfil(nova)
+                memory.delete(memory_id=memoria_id)
             elif decisao['acao'] == "DELETE":
                 for memoria in decisao["memorias_remover"]:
                     linhas = open("banco_de_dados/perfil.json", "r", encoding="utf-8").readlines()

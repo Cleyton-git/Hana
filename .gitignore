@@ -1,6 +1,9 @@
-.env.txt
+.env
 logs/
 banco_de_dados/
 memoria/mem0/
 nucleo/personalidade.py
 .cache
+__pycache__
+arquitetura.txt
+.venv/
