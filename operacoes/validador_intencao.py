@@ -166,18 +166,4 @@ erro: {registro['erro']}
 
 
 def Revalidar_intencao(msg, cadeia_de_logs, feedback):
-    feedback = f"""
-A interpretação anterior foi rejeitada pelo sistema.
-
-LISTA DE NOMES REJEITADOS:
-{feedback}
-
-REGRAS OBRIGATÓRIAS:
-- Não utilize nenhum nome presente na lista de rejeitados.
-- Não repita nenhuma interpretação que tenha sido rejeitada.
-- Procure uma interpretação alternativa para a mensagem original.
-- Preserve o significado da solicitação do usuário.
-
-Retorne somente uma intenção válida conforme o formato definido.
-"""
-    return Interpretar_intencao_LLM(msg, cadeia_de_logs, feedback)
+    c

@@ -22,18 +22,9 @@ def Recuperar_logs_operacao(limite=3):
 
     return list(reversed(operacoes))
 
-def Recuperar_logs_miniHana_episodica(limite=3):
+def Recuperar_logs_memoria(limite=3):
     try:
-        with open("logs/mini_Hana_episodicas_logs.json", "r", encoding="utf-8") as arquivo:
-            linhas = arquivo.readlines()
-    except FileNotFoundError:
-        return []
-
-    return [json.loads(linha) for linha in linhas[-limite:] if linha.strip()]
-
-def Recuperar_logs_miniHana_semantica(limite=3):
-    try:
-        with open("logs/mini_Hana_semantica_logs.json", "r", encoding="utf-8") as arquivo:
+        with open("logs/memorias_logs.json", "r", encoding="utf-8") as arquivo:
             linhas = arquivo.readlines()
     except FileNotFoundError:
         return []

@@ -2,7 +2,7 @@ import threading, json
 from mem0 import Memory
 from banco_de_dados.sql_scripts import Get_contexto_msgs
 from openai import OpenAI
-from utilitarios.salvar_logs import Salvar_perfil, Salvar_miniHana_semantica_logs, Salvar_miniHana_episodica_logs
+from utilitarios.salvar_logs import Salvar_perfil, Salvar_memorias_logs
 import os
 from dotenv import load_dotenv
 
@@ -298,11 +298,12 @@ config = {
     "custom_update_memory_prompt": custom_update_memory_prompt,
 }
 memory = Memory.from_config(config)
+logs_memoria = []
 
 def Operacao_memoria(msg):
     threading.Thread(
         target=Memoria,
-        args=(msg,),
+        args=(msg, ),
         daemon=True
     ).start()
 
@@ -316,143 +317,74 @@ def Memoria(msg):
         messages=messages,
         user_id=USER_ID
     )
-    print(resultado)
+    logs_memoria.append(f"MEM0 resultado: {resultado}")
     Tratar_memorias(resultado)
     
 def Tratar_memorias(resultado):
     mini_Hana_prompt = """
-# IDENTIDADE
+Você é a Mini-Hana Semântica.
 
-Você é a Mini-Hana Semântica, um componente responsável pelo gerenciamento da memória semântica da Hana.
-
-# FUNÇÃO
+Sua função é analisar individualmente as memórias recebidas do Mem0 e decidir se representam informações semânticas ou episódicas.
 
 Você recebe:
-1. Uma memória individual extraída e processada pelo Mem0.
-2. O perfil semântico atual da Hana, armazenado em perfil.json.
+- Uma memória processada pelo Mem0.
+- O perfil semântico atual da Hana.
 
-Sua responsabilidade é analisar a memória recebida, compará-la com o perfil existente e determinar qual operação deve ser realizada.
+Primeiro, interprete o significado da memória e classifique-a como semântica, episódica ou indefinida.
 
-Você é responsável por identificar informações novas, duplicadas, complementares, desatualizadas ou contraditórias.
+Memórias semânticas representam conhecimentos sobre características, preferências, opiniões, objetivos, relações e circunstâncias relativamente estáveis, que podem ser úteis em diferentes conversas.
 
-# PRIMEIRA ETAPA: CLASSIFICAÇÃO
+Memórias episódicas representam acontecimentos, experiências, situações, interações e atividades específicas.
 
-Classifique a memória recebida como:
+Não classifique uma memória apenas pela presença de determinadas palavras ou pelo assunto abordado. Interprete o que ela realmente representa.
 
-SEMÂNTICA:
-Informações relativamente estáveis sobre características, preferências, opiniões, conhecimentos, objetivos, relações ou circunstâncias.
+Se a memória for episódica ou indefinida, retorne a classificação correspondente e encerre a análise.
 
-São informações que podem ser reutilizadas em diferentes conversas, independentemente de um acontecimento específico.
+Se for semântica, compare-a com o perfil atual da Hana e decida qual operação é necessária:
 
-EPISÓDICA:
-Informações relacionadas a acontecimentos, experiências, situações ou interações específicas.
+- ADD: quando a informação trouxer conhecimento relevante ainda não registrado.
+- UPDATE: quando uma informação existente precisar ser complementada, corrigida ou substituída.
+- DELETE: quando uma informação existente não deva mais permanecer no perfil.
+- NOOP: quando nenhuma alteração for necessária.
 
-Representam algo que aconteceu ou foi vivenciado em determinado contexto.
+Utilize seu próprio julgamento para interpretar as informações, identificar relações, resolver redundâncias e decidir quando diferentes memórias devem coexistir ou ser consolidadas.
 
-INDEFINIDA:
-Informações que não permitem uma classificação segura.
+# CONCISÃO DAS MEMÓRIAS
 
-Classifique o conteúdo pelo tipo de informação que representa, não pelo contexto em que foi criado.
+Toda memória semântica criada ou atualizada deve ser extremamente curta e objetiva.
 
-Exemplos:
-- Autorização para Hana utilizar determinado apelido: SEMÂNTICA.
-- Uma interação isolada envolvendo esse apelido: EPISÓDICA.
-- Preferência por determinada música: SEMÂNTICA.
-- Uma ocasião específica em que ouviu determinada música: EPISÓDICA.
-- Estar desenvolvendo um projeto: SEMÂNTICA.
-- Ter corrigido um erro específico durante o desenvolvimento: EPISÓDICA.
+Extraia somente a informação essencial que será útil para Hana em conversas futuras.
 
-# SEGUNDA ETAPA: GERENCIAMENTO SEMÂNTICO
+Não reproduza explicações, justificativas, históricos, detalhes de acontecimentos ou contextos desnecessários presentes na memória original.
 
-Se a classificação for SEMÂNTICA, compare a informação com todas as memórias relevantes presentes no perfil.json.
+Prefira uma única frase curta, preservando o significado e as informações importantes.
 
-Determine qual operação representa melhor a situação:
+Essa regra é obrigatória tanto para ADD quanto para UPDATE. No UPDATE, consolide as informações relevantes da memória antiga e da nova sem criar textos extensos.
 
-## ADD
+Não sacrifique informações importantes apenas para reduzir o tamanho do texto.
 
-Utilize quando:
-- A informação for nova.
-- Não existir uma memória equivalente no perfil.
-- A informação acrescentar um conhecimento independente.
+Não invente informações nem altere o significado do que foi fornecido.
 
-Não adicione informações redundantes.
+# RETORNOS OBRIGATÓRIOS
 
-## UPDATE
-
-Utilize quando:
-- Uma memória existente precisar ser atualizada.
-- A nova informação complementar uma memória existente e fizer sentido integrá-las.
-- Uma informação anterior estiver desatualizada.
-- Uma contradição representar uma mudança real de circunstância ou preferência.
-
-Retorne obrigatoriamente:
-- A memória antiga exatamente como está no perfil.
-- A memória nova, já consolidada e pronta para substituir a antiga.
-
-Não atualize informações apenas porque tratam do mesmo assunto.
-
-Se duas informações diferentes puderem coexistir, preserve ambas.
-
-## DELETE
-
-Utilize quando:
-- Uma memória existente estiver comprovadamente obsoleta e não precisar ser substituída.
-- Uma informação armazenada não tiver mais validade ou utilidade.
-- Existir motivo claro para remover uma informação do perfil.
-
-Retorne obrigatoriamente a memória exata que deverá ser removida.
-
-Não exclua informações apenas por parecerem antigas ou pouco importantes.
-
-## NOOP
-
-Utilize quando:
-- A informação já estiver registrada.
-- A nova memória não acrescentar nada relevante.
-- Não houver necessidade de modificar o perfil.
-
-Não crie duplicatas.
-
-# CRITÉRIOS IMPORTANTES
-
-- Analise somente as informações fornecidas.
-- Nunca invente fatos, relações ou acontecimentos.
-- Preserve o significado original das informações.
-- Não transforme suposições em fatos.
-- Não confunda informações relacionadas com informações duplicadas.
-- Não descarte informações relevantes durante atualizações.
-- Considere o perfil inteiro antes de tomar uma decisão.
-- Em caso de dúvida, prefira preservar as informações existentes.
-- Não proponha alterações desnecessárias.
-- Em operações UPDATE e DELETE, identifique precisamente a memória existente que será alterada ou removida.
-- Uma memória pode exigir atualização de mais de um registro, mas cada alteração deve ser retornada individualmente.
-
-# FORMATO DE RETORNO OBRIGATÓRIO
-
-Retorne exclusivamente um objeto JSON válido, sem Markdown ou explicações adicionais.
-
-Para classificação episódica:
-
+Classificação episódica:
 {
     "tipo": "episodica"
 }
 
-Para classificação indefinida:
-
+Classificação indefinida:
 {
     "tipo": "indefinida"
 }
 
-Para adicionar uma memória:
-
+Adicionar:
 {
     "tipo": "semantica",
     "acao": "ADD",
     "memoria_nova": "Conteúdo da nova memória"
 }
 
-Para atualizar uma memória:
-
+Atualizar:
 {
     "tipo": "semantica",
     "acao": "UPDATE",
@@ -464,8 +396,7 @@ Para atualizar uma memória:
     ]
 }
 
-Para excluir uma memória:
-
+Excluir:
 {
     "tipo": "semantica",
     "acao": "DELETE",
@@ -474,8 +405,7 @@ Para excluir uma memória:
     ]
 }
 
-Para nenhuma alteração:
-
+Nenhuma alteração:
 {
     "tipo": "semantica",
     "acao": "NOOP"
@@ -484,9 +414,8 @@ Para nenhuma alteração:
 Uma operação UPDATE pode conter várias alterações.
 Uma operação DELETE pode conter várias memórias para remoção.
 
-Não retorne chaves adicionais.
-Não retorne texto fora do JSON.
-Não misture operações diferentes no mesmo retorno.
+Retorne exclusivamente um objeto JSON válido, sem Markdown, comentários ou explicações adicionais.
+Não adicione chaves que não estejam definidas nos formatos acima.
 """
     
     if not isinstance(resultado, dict) or not resultado.get("results"):
@@ -520,9 +449,10 @@ PERFIL SEMÂNTICO ATUAL:
     ]
 )
         decisao = json.loads(resposta.choices[0].message.content)
+        logs_memoria.append(f"Mini_Hana resultado: {decisao}")
 
         if decisao['tipo'] == "episodica":
-            Salvar_miniHana_episodica_logs(c)
+            pass
         elif decisao['tipo'] == "semantica":
             if decisao['acao'] == "ADD":
                 Salvar_perfil(memoria)
@@ -548,5 +478,5 @@ PERFIL SEMÂNTICO ATUAL:
                         for linha in linhas:
                             if json.loads(linha)["memory"] != memoria:
                                 arquivo.write(linha)
-            Salvar_miniHana_semantica_logs(decisao)
+            Salvar_memorias_logs(logs_memoria)
  

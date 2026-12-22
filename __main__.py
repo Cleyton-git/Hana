@@ -1,46 +1,78 @@
+
+import sys
+import threading
+import traceback
+
+from desktop.main import iniciar_desktop
+
 from nucleo.brain import Brain
 from nucleo.response_hana import Response_Hana
-from utilitarios.voz_hana import Voz_Hana
 from nucleo.personalidade import Personalidade
-import traceback
+
+from utilitarios.voz_hana import Voz_Hana
 from utilitarios.salvar_logs import Salvar_cadeia_de_logs
 
-def main():
+
+def main(sinais):
     while True:
         try:
             msg = input("-> ")
-            resposta_Hana = Brain(msg)
+
+            resposta_Hana = Brain(msg, sinais)
+
             print(f"Resposta: {resposta_Hana}")
-            
-        except Exception as e:
+
+        except Exception:
             erro_completo = traceback.format_exc()
+
             prompt = [
-    {
-        "role": "system",
-        "content": f"""
+                {
+                    "role": "system",
+                    "content": f"""
 ### PERSONALIDADE DA HANA
 {Personalidade()}
 
-Ocorreu um erro no sistema sua tarefa é comunicar o erro que aconteceu.
+Ocorreu um erro no sistema. Sua tarefa é comunicar o erro.
 
 Você deve:
-    1. Comunicar a função que deu erro
-    2. Explicar esse erro para o usuario. De forma rapida, sem usar muito texto
-    3. Falar aonde o erro esta ocorrendo
+1. Comunicar a função que deu erro.
+2. Explicar o erro rapidamente.
+3. Informar onde está ocorrendo.
+
 Você não deve:
-    1. Inventar erros (se chegou aqui deu um erro no sistema)
-    2. Falar que vai arrumar ou pode arrumar o erro (isso é tarefa do usuario)
-    
-Lembre-se: SUA UNICA TAREFA É COMUNICAR QUE HOUVE UM ERRO PARA O USUARIO, você não é capaz de arrumar o erro portanto não fale isso, apenas comunique
+1. Inventar erros.
+2. Dizer que vai resolver o erro.
+
+Sua única tarefa é comunicar o erro ao usuário.
 
 O erro foi -> {erro_completo}
 """
-    }
-]
-            resposta = Response_Hana("Houve um erro no sistema. Comunique isso para o usuario (lembre-se apenas COMUNIQUE, você não é capaz de resolver o erro)", prompt)
-            Voz_Hana(resposta)
+                }
+            ]
+
+            resposta = Response_Hana(
+                "Houve um erro no sistema. Comunique isso ao usuario.",
+                prompt
+            )
+
+            Voz_Hana(resposta, sinais)
+
             print(f"Resposta: {resposta}")
-            Salvar_cadeia_de_logs(cadeia_de_logs={"erro": erro_completo})
+
+            Salvar_cadeia_de_logs(
+                cadeia_de_logs={"erro": erro_completo}
+            )
+
 
 if __name__ == "__main__":
-    main()
+    app, hana = iniciar_desktop()
+
+    thread = threading.Thread(
+        target=main,
+        args=(hana.sinais,),
+        daemon=True
+    )
+
+    thread.start()
+
+    sys.exit(app.exec())

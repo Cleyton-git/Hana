@@ -1,5 +1,4 @@
 import sqlite3, shutil, win32com.client, os, winreg
-from utilitarios.registrador_erros import Registrar_erro
 
 def Buscador_primario(nome, cadeia_de_logs):
     try:
@@ -17,7 +16,6 @@ def Buscador_primario(nome, cadeia_de_logs):
             return f"O buscador do banco de dados encontrou caminhos. {resultado}", resultado
         return "Nenhum buscador encontrou o caminho com base nesse nome", None
     except Exception as e:
-        Registrar_erro(e, "Buscador_primario", cadeia_de_logs)
         raise
 
 def Buscar_path(nome):
@@ -110,7 +108,7 @@ def Buscar_registro(nome):
     return resultados
 
 def Buscar_BD(nome):
-    conexao = sqlite3.connect("C:/Users/Cleyton/Documents/Projetos/HANA_PROJETO/hana_3.0_revival/banco_de_dados/hana_memorys.db")
+    conexao = sqlite3.connect("banco_de_dados/hana_memorys.db")
     cursor = conexao.cursor()
 
     cursor.execute("""

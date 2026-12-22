@@ -1,4 +1,3 @@
-from utilitarios.registrador_erros import Registrar_erro
 from openai import OpenAI
 import os
 import math
@@ -50,5 +49,4 @@ def Buscar_por_embedding_aplicativos(nome_aplicativo, resposta_buscador, cadeia_
         return f"Similaridades calculadas e candidatos ordenados do maior para o menor: {candidatos}.", candidatos
 
     except Exception as e:
-        Registrar_erro(e, "Buscar_por_embedding_aplicativos", cadeia_de_logs)
         raise

@@ -6,7 +6,7 @@ EXTENSOES_PERMITIDAS = {
 }
 
 def Indexar_arquivos(discos):
-    conexao = sqlite3.connect("C:/Users/Cleyton/Documents/Projetos/HANA_PROJETO/hana_3.0_revival/banco_de_dados/hana_memorys.db")
+    conexao = sqlite3.connect("banco_de_dados/hana_memorys.db")w
     cursor = conexao.cursor()
 
     for disco in discos:
